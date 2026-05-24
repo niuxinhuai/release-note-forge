@@ -1,5 +1,9 @@
 # Release Note Forge
 
+[![CI](https://github.com/niuxinhuai/release-note-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/niuxinhuai/release-note-forge/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.7%2B-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+
 [中文文档](README.zh-CN.md)
 
 Generate release notes, PR summaries, and commit summaries from commits or change lists.
@@ -10,6 +14,7 @@ Release Note Forge is local-first and dependency-light. It can classify conventi
 
 - Reads commit lists from a file or from `git log`.
 - Supports `--range v1.0.0..HEAD` for release workflows.
+- Supports `--since-tag latest` to use the most recent git tag.
 - Groups changes into features, fixes, improvements, docs, maintenance, and other.
 - Supports `opensource`, `appstore`, and `internal` styles.
 - Supports Markdown and JSON output.
@@ -26,8 +31,11 @@ python3 -m pip install -e .
 release-note-forge --input examples/commits.txt
 release-note-forge --repo . --limit 20
 release-note-forge --repo . --range v1.0.0..HEAD --style internal
+release-note-forge --repo . --since-tag latest
 release-note-forge --input examples/commits.txt --format json
 ```
+
+See generated examples in [`examples/output.md`](examples/output.md) and [`examples/output.json`](examples/output.json).
 
 Use AI polishing:
 

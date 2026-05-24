@@ -40,6 +40,21 @@ def git_log(repo, limit, revision_range=None):
         return ""
 
 
+def latest_tag(repo):
+    try:
+        return subprocess.check_output(["git", "-C", repo, "describe", "--tags", "--abbrev=0"], stderr=subprocess.DEVNULL).decode("utf-8", "replace").strip()
+    except subprocess.CalledProcessError:
+        return ""
+
+
+def resolve_revision_range(since_tag, revision_range):
+    if revision_range:
+        return revision_range
+    if since_tag:
+        return "%s..HEAD" % since_tag
+    return None
+
+
 def clean_line(line):
     parts = line.strip().split(" ", 1)
     if len(parts) == 2 and len(parts[0]) >= 6 and all(ch in "0123456789abcdef" for ch in parts[0].lower()):
@@ -149,6 +164,7 @@ def main(argv=None):
     parser.add_argument("--repo", default=".", help="Git repo path used when --input is omitted")
     parser.add_argument("--limit", type=int, default=20, help="Number of commits to read from git log")
     parser.add_argument("--range", dest="revision_range", help="Git revision range, for example v1.0.0..HEAD")
+    parser.add_argument("--since-tag", help="Use TAG..HEAD, or 'latest' to detect the latest git tag")
     parser.add_argument("--style", choices=sorted(STYLE_NOTES), default="opensource", help="Release note style")
     parser.add_argument("--format", choices=["markdown", "json"], default="markdown", help="Output format")
     parser.add_argument("--ai", action="store_true", help="Use an OpenAI-compatible model")
@@ -158,7 +174,9 @@ def main(argv=None):
     parser.add_argument("--version", action="version", version="release-note-forge %s" % __version__)
     args = parser.parse_args(argv)
 
-    source = read_file(args.input) if args.input else git_log(args.repo, args.limit, args.revision_range)
+    since_tag = latest_tag(args.repo) if args.since_tag == "latest" else args.since_tag
+    revision_range = resolve_revision_range(since_tag, args.revision_range)
+    source = read_file(args.input) if args.input else git_log(args.repo, args.limit, revision_range)
     if args.format == "json":
         draft = json.dumps(release_data(source, args.style), ensure_ascii=False, indent=2) + "\n"
     else:

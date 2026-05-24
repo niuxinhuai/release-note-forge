@@ -6,6 +6,22 @@ readme = "README.md"
 requires-python = ">=3.7"
 license = { text = "MIT" }
 authors = [{ name = "Release Note Forge contributors" }]
+keywords = ["ai", "release-notes", "changelog", "git", "cli"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Documentation",
+  "Topic :: Software Development :: Version Control :: Git",
+  "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/niuxinhuai/release-note-forge"
+Repository = "https://github.com/niuxinhuai/release-note-forge"
+Issues = "https://github.com/niuxinhuai/release-note-forge/issues"
 
 [project.scripts]
 release-note-forge = "release_note_forge.__main__:main"

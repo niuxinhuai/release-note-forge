@@ -1,0 +1,25 @@
+{
+  "date": "2026-05-24",
+  "style": "opensource",
+  "style_note": "Contributor-facing notes with grouped changes and a PR summary.",
+  "changes": {
+    "Features": [
+      "add membership expiration banner"
+    ],
+    "Fixes": [
+      "prevent blank page when renewal route is missing"
+    ],
+    "Improvements": [
+      "simplify order page state handling"
+    ],
+    "Docs": [
+      "update build guide"
+    ],
+    "Maintenance": [
+      "bump app version to 3.16.9"
+    ],
+    "Other": []
+  },
+  "count": 5,
+  "suggested_commit_title": "chore: 整理本次变更发布说明"
+}

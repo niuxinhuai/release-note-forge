@@ -1,5 +1,9 @@
 # Release Note Forge
 
+[![CI](https://github.com/niuxinhuai/release-note-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/niuxinhuai/release-note-forge/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.7%2B-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+
 [English](README.md)
 
 从 commit 列表、PR 标题或变更文本生成发布说明、PR 摘要和提交摘要。
@@ -10,6 +14,7 @@ Release Note Forge 本地优先、依赖少。它可以用规则分类 conventio
 
 - 从文件或 `git log` 读取变更
 - 支持 `--range v1.0.0..HEAD`，适合发版流程
+- 支持 `--since-tag latest` 自动使用最近的 git tag
 - 自动分类新增、修复、优化、文档、维护和其他变更
 - 支持 `opensource`、`appstore`、`internal` 三种风格
 - 支持 Markdown 和 JSON 输出
@@ -26,8 +31,11 @@ python3 -m pip install -e .
 release-note-forge --input examples/commits.txt
 release-note-forge --repo . --limit 20
 release-note-forge --repo . --range v1.0.0..HEAD --style internal
+release-note-forge --repo . --since-tag latest
 release-note-forge --input examples/commits.txt --format json
 ```
+
+可以直接查看生成示例：[`examples/output.md`](examples/output.md) 和 [`examples/output.json`](examples/output.json)。
 
 启用 AI 润色：
 
