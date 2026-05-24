@@ -17,6 +17,7 @@ Release Note Forge 本地优先、依赖少。它可以用规则分类 conventio
 - 支持 `--since-tag latest` 自动使用最近的 git tag
 - 自动分类新增、修复、优化、文档、维护和其他变更
 - 支持 `opensource`、`appstore`、`internal` 三种风格
+- 支持 `--changelog` 将生成结果追加到 CHANGELOG 顶部
 - 支持 Markdown 和 JSON 输出
 
 ## 安装
@@ -48,8 +49,11 @@ release-note-forge --input examples/commits.txt
 release-note-forge --repo . --limit 20
 release-note-forge --repo . --range v1.0.0..HEAD --style internal
 release-note-forge --repo . --since-tag latest
+release-note-forge --repo . --since-tag latest --changelog CHANGELOG.md --version-name 0.1.1
 release-note-forge --input examples/commits.txt --format json
 ```
+
+`--changelog` 会更新已有 changelog 或创建新文件，并把最新版本段落放在靠前位置。
 
 可以直接查看生成示例：[`examples/output.md`](examples/output.md) 和 [`examples/output.json`](examples/output.json)。
 

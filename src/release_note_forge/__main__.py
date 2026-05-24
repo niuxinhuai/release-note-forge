@@ -28,6 +28,11 @@ def read_file(path):
         return handle.read()
 
 
+def write_file(path, text):
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text)
+
+
 def git_log(repo, limit, revision_range=None):
     command = ["git", "-C", repo, "log", "--oneline", "--no-merges"]
     if revision_range:
@@ -130,6 +135,15 @@ def render(source, style):
     return "\n".join(output)
 
 
+def prepend_changelog(existing, version, notes):
+    header = "# Changelog"
+    section = "## %s\n\n%s\n" % (version, notes.strip())
+    if existing.startswith(header):
+        rest = existing[len(header):].lstrip("\n")
+        return header + "\n\n" + section + "\n" + rest
+    return header + "\n\n" + section + "\n" + existing
+
+
 def call_ai(source, draft, model=None, base_url=None):
     api_key = os.getenv("AI_API_KEY")
     if not api_key:
@@ -171,6 +185,8 @@ def main(argv=None):
     parser.add_argument("--model", help="Override AI_MODEL for --ai")
     parser.add_argument("--base-url", help="Override AI_BASE_URL for --ai")
     parser.add_argument("--output", help="Write result to a file")
+    parser.add_argument("--changelog", help="Prepend the generated notes to a CHANGELOG file")
+    parser.add_argument("--version-name", help="Version heading used with --changelog, for example 0.1.1")
     parser.add_argument("--version", action="version", version="release-note-forge %s" % __version__)
     args = parser.parse_args(argv)
 
@@ -182,6 +198,10 @@ def main(argv=None):
     else:
         draft = render(source, args.style)
     result = call_ai(source, draft, args.model, args.base_url) if args.ai else draft
+    if args.changelog:
+        version_name = args.version_name or datetime.date.today().isoformat()
+        existing = read_file(args.changelog) if os.path.exists(args.changelog) else "# Changelog\n"
+        write_file(args.changelog, prepend_changelog(existing, version_name, result))
     if args.output:
         with open(args.output, "w", encoding="utf-8") as handle:
             handle.write(result)

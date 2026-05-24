@@ -17,6 +17,7 @@ Release Note Forge is local-first and dependency-light. It can classify conventi
 - Supports `--since-tag latest` to use the most recent git tag.
 - Groups changes into features, fixes, improvements, docs, maintenance, and other.
 - Supports `opensource`, `appstore`, and `internal` styles.
+- Can prepend generated notes to a changelog with `--changelog`.
 - Supports Markdown and JSON output.
 
 ## Install
@@ -48,8 +49,11 @@ release-note-forge --input examples/commits.txt
 release-note-forge --repo . --limit 20
 release-note-forge --repo . --range v1.0.0..HEAD --style internal
 release-note-forge --repo . --since-tag latest
+release-note-forge --repo . --since-tag latest --changelog CHANGELOG.md --version-name 0.1.1
 release-note-forge --input examples/commits.txt --format json
 ```
+
+`--changelog` updates an existing changelog or creates one, placing the newest version section near the top.
 
 See generated examples in [`examples/output.md`](examples/output.md) and [`examples/output.json`](examples/output.json).
 
