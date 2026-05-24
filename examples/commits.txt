@@ -1,0 +1,5 @@
+feat: add membership expiration banner
+fix: prevent blank page when renewal route is missing
+docs: update build guide
+refactor: simplify order page state handling
+chore: bump app version to 3.16.9

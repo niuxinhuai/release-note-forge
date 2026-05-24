@@ -1,0 +1,15 @@
+[project]
+name = "release-note-forge"
+version = "0.1.0"
+description = "Generate release notes and PR summaries from commit text."
+readme = "README.md"
+requires-python = ">=3.7"
+license = { text = "MIT" }
+authors = [{ name = "Release Note Forge contributors" }]
+
+[project.scripts]
+release-note-forge = "release_note_forge.__main__:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
