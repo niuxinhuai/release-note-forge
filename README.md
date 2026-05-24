@@ -1,26 +1,46 @@
 # Release Note Forge
 
-把 commit 列表、PR 摘要或任意变更文本整理成面向用户的 Release Notes、PR 描述和提交摘要。
+[中文文档](README.zh-CN.md)
 
-默认本地分类：新增、修复、优化、文档、杂项。配置 `AI_API_KEY` 后可调用模型改写成更自然的发布说明。
+Generate release notes, PR summaries, and commit summaries from commits or change lists.
 
-## 快速开始
+Release Note Forge is local-first and dependency-light. It can classify conventional commits by rule, or polish the result through any OpenAI-compatible model.
+
+## Features
+
+- Reads commit lists from a file or from `git log`.
+- Supports `--range v1.0.0..HEAD` for release workflows.
+- Groups changes into features, fixes, improvements, docs, maintenance, and other.
+- Supports `opensource`, `appstore`, and `internal` styles.
+- Supports Markdown and JSON output.
+
+## Install
 
 ```bash
-python3 -m release_note_forge --input examples/commits.txt
+python3 -m pip install -e .
 ```
 
-从 git 读取最近 20 条 commit：
+## Usage
 
 ```bash
-python3 -m release_note_forge --repo . --limit 20
+release-note-forge --input examples/commits.txt
+release-note-forge --repo . --limit 20
+release-note-forge --repo . --range v1.0.0..HEAD --style internal
+release-note-forge --input examples/commits.txt --format json
 ```
 
-启用 AI 增强：
+Use AI polishing:
 
 ```bash
 export AI_API_KEY="your-key"
-python3 -m release_note_forge --repo . --ai --output RELEASE_NOTES.md
+release-note-forge --repo . --range v1.0.0..HEAD --ai --output RELEASE_NOTES.md
+```
+
+## Development
+
+```bash
+python3 -m pip install -e .
+python3 -m unittest discover -s tests
 ```
 
 ## License

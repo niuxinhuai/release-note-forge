@@ -7,6 +7,7 @@ import sys
 import urllib.error
 import urllib.request
 
+from . import __version__
 
 CATEGORIES = [
     ("Features", ["feat", "feature", "新增", "add"]),
@@ -15,6 +16,11 @@ CATEGORIES = [
     ("Docs", ["docs", "doc", "文档"]),
     ("Maintenance", ["chore", "build", "ci", "test", "bump"]),
 ]
+STYLE_NOTES = {
+    "opensource": "Contributor-facing notes with grouped changes and a PR summary.",
+    "appstore": "User-facing notes with concise benefits and minimal technical wording.",
+    "internal": "Team-facing notes with verification and operational risk reminders.",
+}
 
 
 def read_file(path):
@@ -22,8 +28,12 @@ def read_file(path):
         return handle.read()
 
 
-def git_log(repo, limit):
-    command = ["git", "-C", repo, "log", "--oneline", "--no-merges", "-n", str(limit)]
+def git_log(repo, limit, revision_range=None):
+    command = ["git", "-C", repo, "log", "--oneline", "--no-merges"]
+    if revision_range:
+        command.append(revision_range)
+    else:
+        command.extend(["-n", str(limit)])
     try:
         return subprocess.check_output(command, stderr=subprocess.DEVNULL).decode("utf-8", "replace")
     except subprocess.CalledProcessError:
@@ -56,6 +66,19 @@ def categorize(lines):
     return buckets
 
 
+def release_data(source, style):
+    lines = [line for line in source.splitlines() if line.strip()]
+    buckets = categorize(lines)
+    return {
+        "date": datetime.date.today().isoformat(),
+        "style": style,
+        "style_note": STYLE_NOTES[style],
+        "changes": dict((name, [user_sentence(item) for item in buckets.get(name, [])]) for name in ["Features", "Fixes", "Improvements", "Docs", "Maintenance", "Other"]),
+        "count": len(lines),
+        "suggested_commit_title": "chore: 整理本次变更发布说明",
+    }
+
+
 def user_sentence(item):
     item = item.strip()
     prefixes = ["feat:", "fix:", "docs:", "refactor:", "chore:", "perf:", "test:", "build:"]
@@ -66,23 +89,21 @@ def user_sentence(item):
     return item
 
 
-def render(source):
-    lines = [line for line in source.splitlines() if line.strip()]
-    buckets = categorize(lines)
-    today = datetime.date.today().isoformat()
-    output = ["# Release Notes", "", "Date: %s" % today, ""]
+def render(source, style):
+    data = release_data(source, style)
+    output = ["# Release Notes", "", "Date: %s" % data["date"], "", "Style: %s" % style, ""]
     for name in ["Features", "Fixes", "Improvements", "Docs", "Maintenance", "Other"]:
-        items = buckets.get(name, [])
+        items = data["changes"].get(name, [])
         if not items:
             continue
         output.append("## %s" % name)
         for item in items:
-            output.append("- %s" % user_sentence(item))
+            output.append("- %s" % item)
         output.append("")
     output.extend([
         "## PR Summary",
         "",
-        "- Scope: %d change item(s)" % len(lines),
+        "- Scope: %d change item(s)" % data["count"],
         "- User impact: review the release note categories above",
         "- Verification: add manual or automated checks before merging",
         "",
@@ -94,12 +115,12 @@ def render(source):
     return "\n".join(output)
 
 
-def call_ai(source, draft):
+def call_ai(source, draft, model=None, base_url=None):
     api_key = os.getenv("AI_API_KEY")
     if not api_key:
         raise RuntimeError("AI_API_KEY is not set")
-    base_url = os.getenv("AI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-    model = os.getenv("AI_MODEL", "gpt-4o-mini")
+    base_url = (base_url or os.getenv("AI_BASE_URL", "https://api.openai.com/v1")).rstrip("/")
+    model = model or os.getenv("AI_MODEL", "gpt-4o-mini")
     payload = {
         "model": model,
         "messages": [
@@ -127,13 +148,22 @@ def main(argv=None):
     parser.add_argument("--input", help="File containing commits, PR titles, or change lines")
     parser.add_argument("--repo", default=".", help="Git repo path used when --input is omitted")
     parser.add_argument("--limit", type=int, default=20, help="Number of commits to read from git log")
+    parser.add_argument("--range", dest="revision_range", help="Git revision range, for example v1.0.0..HEAD")
+    parser.add_argument("--style", choices=sorted(STYLE_NOTES), default="opensource", help="Release note style")
+    parser.add_argument("--format", choices=["markdown", "json"], default="markdown", help="Output format")
     parser.add_argument("--ai", action="store_true", help="Use an OpenAI-compatible model")
+    parser.add_argument("--model", help="Override AI_MODEL for --ai")
+    parser.add_argument("--base-url", help="Override AI_BASE_URL for --ai")
     parser.add_argument("--output", help="Write result to a file")
+    parser.add_argument("--version", action="version", version="release-note-forge %s" % __version__)
     args = parser.parse_args(argv)
 
-    source = read_file(args.input) if args.input else git_log(args.repo, args.limit)
-    draft = render(source)
-    result = call_ai(source, draft) if args.ai else draft
+    source = read_file(args.input) if args.input else git_log(args.repo, args.limit, args.revision_range)
+    if args.format == "json":
+        draft = json.dumps(release_data(source, args.style), ensure_ascii=False, indent=2) + "\n"
+    else:
+        draft = render(source, args.style)
+    result = call_ai(source, draft, args.model, args.base_url) if args.ai else draft
     if args.output:
         with open(args.output, "w", encoding="utf-8") as handle:
             handle.write(result)
